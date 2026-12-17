@@ -1,0 +1,7 @@
+Strategies {
+    everyMinute : "0 * * * * ?"
+}
+Items {
+    Vibration, Temperature, VMin, VAvg, VMax, TMin, TAvg, TMax, VSlope, ZScore : strategy = everyUpdate
+    Alarm, MachineReady, TrackerOnline, SignalLamp : strategy = everyChange, everyMinute
+}

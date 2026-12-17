@@ -1,0 +1,56 @@
+// Geofence centre in WGS84. Distances are in metres.
+val PointType workshop = new PointType("50.4500,30.5200")
+val double enterMetres = 60.0
+val double exitMetres = 75.0
+var long lastFix = 0
+
+rule "Workshop: fresh forklift position"
+when
+    Item Forklift received update
+then
+    if (!(Forklift.state instanceof PointType) || TrackerOnline.state != ON) return;
+    lastFix = now.toInstant.toEpochMilli
+    val d = (Forklift.state as PointType).distanceFrom(workshop).doubleValue
+    Distance.postUpdate(d)
+    val inside = (d <= enterMetres || (d < exitMetres && MachineReady.state == ON))
+    if (inside && MachineReady.state != ON) {
+        MachineReady.postUpdate(ON)
+        ZoneStatus.postUpdate("Готовий до приймання")
+        LastZoneEvent.postUpdate(now.toLocalTime.toString.substring(0,8) + "  В’їзд у зону")
+        logInfo("machine.zone", "Forklift inside. Ready for delivery.")
+    } else if (!inside && MachineReady.state != OFF) {
+        MachineReady.postUpdate(OFF)
+        ZoneStatus.postUpdate("Очікування заготовок")
+        LastZoneEvent.postUpdate(now.toLocalTime.toString.substring(0,8) + "  За межами зони")
+        logInfo("machine.zone", "Forklift outside. Waiting.")
+    } else if (!inside && ZoneStatus.state.toString != "Очікування заготовок") {
+        ZoneStatus.postUpdate("Очікування заготовок")
+        LastZoneEvent.postUpdate(now.toLocalTime.toString.substring(0,8) + "  GPS відновлено")
+    }
+end
+
+rule "Workshop: Last Will or GPS timeout"
+when
+    Item TrackerOnline changed to OFF or
+    Time cron "0/3 * * * * ?"
+then
+    if (TrackerOnline.state != ON || now.toInstant.toEpochMilli - lastFix > 9000) {
+        if (MachineReady.state != OFF || ZoneStatus.state.toString != "Зв’язок втрачено") {
+            MachineReady.postUpdate(OFF)
+            ZoneStatus.postUpdate("Зв’язок втрачено")
+            LastZoneEvent.postUpdate(now.toLocalTime.toString.substring(0,8) + "  Немає GPS")
+            Distance.postUpdate(UNDEF)
+            Forklift.postUpdate(UNDEF)
+        }
+    }
+end
+
+rule "Workshop: vibration warning"
+when
+    Item Alarm changed to ON
+then
+    val message = "Верстат 04. Аномалія вібрації або досягнуто порогу."
+    LastAlert.postUpdate(now.toLocalTime.toString.substring(0,8) + "  " + message)
+    logWarn("machine.alert", message)
+    sendBroadcastNotification(message)
+end

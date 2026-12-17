@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Такт 04 — моніторинг верстата</title>
+    <link rel="stylesheet" href="machine.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="36" height="36" viewBox="0 0 36 36">
+            <rect width="36" height="36" rx="10" fill="#bffe93" />
+            <path
+              d="M6 20h6l4-11 5 18 4-11 2 4h4"
+              fill="none"
+              stroke="#153029"
+              stroke-width="2.8"
+              stroke-linejoin="round"
+            /></svg
+          >ТАКТ <b>04</b>
+        </div>
+        <nav>
+          <button data-tab="overview" class="selected">Огляд</button
+          ><button data-tab="analysis">Аналітика</button><button data-tab="logistics">Геозона</button
+          ><button data-tab="control">Перевірка</button>
+        </nav>
+        <a class="native" href="/basicui/app?sitemap=machine">openHAB ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="pagehead">
+        <div>
+          <div class="eyebrow">Дільниця 04 &nbsp; / &nbsp; Навчальний стенд</div>
+          <h1 id="heading">Моніторинг верстата</h1>
+        </div>
+        <div class="stamp"><span class="chip" id="online">З’єднання…</span><time id="clock"></time></div>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <section class="kpis">
+        <article class="metric">
+          <label>Вібрація <span class="mark" id="vStatus"></span></label
+          ><strong data-key="Vibration" data-f="3">—</strong> <small>мм/с</small>
+          <div id="zline"></div>
+        </article>
+        <article class="metric">
+          <label>Температура</label><strong data-key="Temperature" data-f="1">—</strong> <small>°C</small>
+          <div id="tline"></div>
+        </article>
+        <article class="metric">
+          <label>Час до порогу</label><strong id="eta">—</strong>
+          <div id="rate"></div>
+        </article>
+        <article class="metric">
+          <label>Навантажувач</label><strong class="state" id="gpshead">—</strong>
+          <div id="zone"></div>
+        </article>
+      </section>
+      <section class="deck" id="deck">
+        <article class="box" id="raw">
+          <div class="row">
+            <h2>Вібрація, мм/с</h2>
+            <div class="scale">
+              <button data-span="2">2 хв</button><button data-span="10" class="active">10 хв</button
+              ><button data-span="60">1 год</button>
+            </div>
+          </div>
+          <div class="legend"><span>Виміри</span><span class="red" id="limitLine">Поріг</span></div>
+          <svg id="signal" class="plot" role="img" aria-label="Вібрація за часом"></svg>
+        </article>
+        <article class="box" id="agg">
+          <div class="row">
+            <h2>Годинні агрегати, мм/с</h2>
+            <span class="note">rrd4j</span>
+          </div>
+          <div class="legend">
+            <span class="aqua">Мінімум</span><span>Середнє</span><span class="gold">Максимум</span>
+          </div>
+          <svg id="group" class="plot" role="img" aria-label="Ковзні агрегати вібрації"></svg>
+        </article>
+        <article class="box" id="map">
+          <div class="row">
+            <h2>Зона приймання</h2>
+            <span class="chip" id="link">GPS</span>
+          </div>
+          <svg id="plan" viewBox="0 0 450 226" role="img" aria-label="Схема маршруту за координатами GPS">
+            <defs>
+              <pattern id="grid" width="19" height="19" patternUnits="userSpaceOnUse">
+                <path d="M0 0H19V19" stroke="#dfe6ea" fill="none" stroke-width="1.1" />
+              </pattern>
+            </defs>
+            <rect width="450" height="226" fill="#f5f8fa" />
+            <rect width="450" height="226" fill="url(#grid)" />
+            <g fill="#e3eaef" stroke="#cedae3" stroke-width="1.2">
+              <path d="M18 22H124V96H88V114H18Z" />
+              <path d="M327 176V117h103v91h-79v-32z" />
+            </g>
+            <g fill="#728398" font-size="12" font-weight="600" text-anchor="middle">
+              <text x="71" y="65">Склад</text>
+              <text x="379" y="151">Цех 2</text>
+            </g>
+            <circle cx="225" cy="113" r="75" fill="#147f7308" stroke="#6b918f" stroke-dasharray="4 4" />
+            <circle cx="225" cy="113" r="60" fill="#28b59423" stroke="#148875" stroke-width="1.5" />
+            <path
+              d="M55 169H117L163 131L201 113H254L294 89L337 59H393"
+              fill="none"
+              stroke="#a6bacb"
+              stroke-width="5"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M55 169H117L163 131L201 113H254L294 89L337 59H393"
+              fill="none"
+              stroke="#fff"
+              stroke-width="1.5"
+              stroke-dasharray="6 6"
+            />
+            <g fill="#36536a">
+              <circle cx="55" cy="169" r="5" />
+              <circle cx="393" cy="59" r="5" />
+              <circle cx="225" cy="113" r="3" />
+            </g>
+            <g font-size="12" text-anchor="middle" fill="#416078">
+              <text x="55" y="193">Ворота А</text>
+              <text x="391" y="41">Ворота Б</text>
+              <text x="225" y="88" fill="#096b62" font-weight="bold">Дільниця</text>
+              <text x="225" y="153" fill="#096b62">60 м</text>
+            </g>
+            <g id="truck" visibility="hidden">
+              <circle r="19" fill="#355df62b" />
+              <circle r="11" fill="#315add" stroke="#fff" stroke-width="3" />
+              <circle r="3" fill="#fff" />
+            </g>
+          </svg>
+          <div class="mapfoot">
+            <span id="distance">—</span><span>Вхід ≤ 60 м &nbsp; Вихід ≥ 75 м</span>
+          </div>
+        </article>
+        <article class="box" id="geo">
+          <h2>Стан навантажувача</h2>
+          <dl>
+            <div>
+              <dt>Координати GPS</dt>
+              <dd id="coord">—</dd>
+            </div>
+            <div>
+              <dt>Готовність верстата</dt>
+              <dd id="ready">—</dd>
+            </div>
+            <div>
+              <dt>Остання зміна</dt>
+              <dd data-key="LastZoneEvent">—</dd>
+            </div>
+            <div>
+              <dt>Режим руху</dt>
+              <dd id="gpsmode">—</dd>
+            </div>
+          </dl>
+          <div class="actions">
+            <button data-cmd="Route" data-val="OUT">Ззовні</button
+            ><button data-cmd="Route" data-val="IN">У зоні</button
+            ><button data-cmd="Route" data-val="AUTO">За маршрутом</button>
+          </div>
+          <p class="hint">На схемі 1 одиниця відповідає 1 м. Карта з координатами доступна в openHAB.</p>
+        </article>
+        <article class="box" id="scenario">
+          <h2>Тестові сценарії</h2>
+          <p class="hint">Команди надходять через openHAB до Python-симулятора.</p>
+          <div class="cmdgrid">
+            <button data-cmd="Scenario" data-val="SPIKE">
+              <b>Стрибок</b><span>9,6 мм/с на один вимір</span>
+            </button>
+            <button data-cmd="Scenario" data-val="INVALID">
+              <b>Помилка датчика</b><span>−1 мм/с і пропуск °C</span>
+            </button>
+            <button data-cmd="Scenario" data-val="GAP"><b>Пауза</b><span>16 с без вимірів</span></button>
+            <button data-cmd="Scenario" data-val="RAMP">
+              <b>Зростання</b><span>Прискорити зношення</span>
+            </button>
+          </div>
+          <div class="row lower">
+            <button data-cmd="Scenario" data-val="NORMAL">Повернути до норми</button
+            ><span class="note" id="mode"></span>
+          </div>
+        </article>
+        <article class="box" id="quality">
+          <h2>Стан системи</h2>
+          <dl>
+            <div>
+              <dt>Датчики</dt>
+              <dd id="source"></dd>
+            </div>
+            <div>
+              <dt>Обробка</dt>
+              <dd id="processor"></dd>
+            </div>
+            <div>
+              <dt>Якість даних</dt>
+              <dd data-key="Quality">—</dd>
+            </div>
+            <div>
+              <dt>Відхилено пакетів</dt>
+              <dd data-key="Rejected">—</dd>
+            </div>
+            <div>
+              <dt>Відхилення від бази</dt>
+              <dd id="zs">—</dd>
+            </div>
+            <div>
+              <dt>Тривога</dt>
+              <dd id="alarm">—</dd>
+            </div>
+          </dl>
+        </article>
+        <article class="box strip" id="summary">
+          <div class="totals">
+            <h2>За останню годину</h2>
+            <span class="note" id="count"></span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Показник</th>
+                <th>Мінімум</th>
+                <th>Середнє</th>
+                <th>Максимум</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Вібрація, мм/с</td>
+                <td data-key="VMin" data-f="3"></td>
+                <td data-key="VAvg" data-f="3"></td>
+                <td data-key="VMax" data-f="3"></td>
+              </tr>
+              <tr>
+                <td>Температура, °C</td>
+                <td data-key="TMin" data-f="2"></td>
+                <td data-key="TAvg" data-f="2"></td>
+                <td data-key="TMax" data-f="2"></td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+        <article class="box strip" id="feedback">
+          <div class="lamp">
+            <span id="bulb"
+              ><svg
+                width="23"
+                height="23"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path d="M9 17v-2a6 6 0 1 1 6 0v2ZM9 20h6M11 23h2" /></svg
+            ></span>
+            <div>
+              <h2>Сигнальна лампа</h2>
+              <span id="lampText" class="note">—</span>
+            </div>
+            <button role="switch" aria-checked="false" aria-label="Сигнальна лампа" id="lamp">
+              <i></i>
+            </button>
+          </div>
+          <div id="event">
+            <h2 id="alarmtitle">Остання тривога</h2>
+            <span id="alarmtext">—</span>
+          </div>
+        </article>
+      </section>
+      <footer>
+        <span>Такт 04 &nbsp; / &nbsp; openHAB + MQTT</span><span id="sync">Завантаження…</span>
+      </footer>
+      <div id="toast" role="status" hidden></div>
+    </main>
+    <script src="machine.js"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+Group Hourly "Вібрація за годину"
+Number Vibration "Вібрація [%.3f мм/с]" { channel="mqtt:topic:shop:unit:v" }
+Number Temperature "Температура [%.1f °C]" { channel="mqtt:topic:shop:unit:t" }
+Number VMin "Мінімум [%.3f мм/с]" (Hourly) { channel="mqtt:topic:shop:unit:vmin" }
+Number VAvg "Середнє [%.3f мм/с]" (Hourly) { channel="mqtt:topic:shop:unit:vavg" }
+Number VMax "Максимум [%.3f мм/с]" (Hourly) { channel="mqtt:topic:shop:unit:vmax" }
+Number TMin "Мінімум [%.1f °C]" { channel="mqtt:topic:shop:unit:tmin" }
+Number TAvg "Середнє [%.1f °C]" { channel="mqtt:topic:shop:unit:tavg" }
+Number TMax "Максимум [%.1f °C]" { channel="mqtt:topic:shop:unit:tmax" }
+Number SampleCount "Вимірів за годину [%.0f]" { channel="mqtt:topic:shop:unit:count" }
+Number VLimit "Аварійний поріг [%.1f мм/с]" { channel="mqtt:topic:shop:unit:limit" }
+Number VSlope "Тренд [%.3f мм/с за хв]" { channel="mqtt:topic:shop:unit:slope" }
+Number ZScore "Відхилення z [%.2f]" { channel="mqtt:topic:shop:unit:z" }
+Number SampleTime "Час Unix [%.3f]" { channel="mqtt:topic:shop:unit:ts" }
+String TimeLeft "Час до порогу [%s]" { channel="mqtt:topic:shop:unit:eta" }
+Switch BaselineReady "Базу зібрано [%s]" { channel="mqtt:topic:shop:unit:warm" }
+Switch Alarm "Тривога [%s]" { channel="mqtt:topic:shop:unit:alarm" }
+Switch Spike "Статистична аномалія [%s]" { channel="mqtt:topic:shop:unit:spike" }
+Number Rejected "Відхилено пакетів [%.0f]" { channel="mqtt:topic:shop:unit:bad" }
+String Quality "Стан даних [%s]" { channel="mqtt:topic:shop:unit:quality" }
+String RunMode "Режим верстата [%s]" { channel="mqtt:topic:shop:unit:mode" }
+Switch MachineOnline "Симулятор [%s]" { channel="mqtt:topic:shop:unit:machine" }
+Switch AnalysisOnline "Аналітика [%s]" { channel="mqtt:topic:shop:unit:analysis" }
+Switch TrackerOnline "GPS-трекер [%s]" { channel="mqtt:topic:shop:unit:tracker" }
+Location Forklift "Координати [%s]" { channel="mqtt:topic:shop:unit:position" }
+Switch SignalLamp "Сигнальна лампа" { channel="mqtt:topic:shop:unit:lamp", autoupdate="false" }
+String Scenario "Сценарій" { channel="mqtt:topic:shop:unit:scenario", autoupdate="false" }
+String Route "Маршрут" { channel="mqtt:topic:shop:unit:route", autoupdate="false" }
+String GpsMode "Режим GPS [%s]" { channel="mqtt:topic:shop:unit:gpsmode" }
+
+// Calculated in openHAB. Readiness is an indicator only.
+Number Distance "Відстань до центру [%.0f м]"
+Switch MachineReady "Готовність верстата [%s]"
+String ZoneStatus "Дільниця [%s]"
+String LastAlert "Остання тривога [%s]"
+String LastZoneEvent "Остання зміна [%s]"

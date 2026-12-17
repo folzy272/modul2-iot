@@ -1,0 +1,62 @@
+sitemap machine label="Верстат 04" {
+    Frame label="Робоча дільниця" {
+        Text item=Vibration icon="line"
+        Text item=Temperature icon="temperature"
+        Text item=Quality icon="qualityofservice"
+        Text item=ZoneStatus icon="garage"
+        Text item=Alarm label="Тривога [MAP(state.map):%s]" icon="siren" valuecolor=[ON="red",OFF="green"]
+        Switch item=SignalLamp icon="light"
+        Text item=LastAlert visibility=[LastAlert!=NULL]
+    }
+    Frame label="Моніторинг" {
+        Text label="Аналітика за останню годину" icon="chart" {
+            Frame label="Вібрація" {
+                Text item=VMin icon="chart"
+                Text item=VAvg icon="chart"
+                Text item=VMax icon="chart"
+                Text item=SampleCount icon="chart"
+                Text item=VLimit icon="chart"
+                Text item=VSlope icon="chart" visibility=[BaselineReady==ON]
+                Text item=TimeLeft
+                Text item=ZScore icon="chart" visibility=[BaselineReady==ON]
+            }
+            Frame label="Температура" {
+                Text item=TMin icon="chart"
+                Text item=TAvg icon="chart"
+                Text item=TMax icon="chart"
+                Text item=Rejected icon="chart"
+            }
+        }
+        Text label="Графіки вібрації" icon="line" {
+            Frame label="Вібрація, мм/с" {
+                Chart item=Vibration label="Виміри" period=h refresh=10000 service="rrd4j" legend=true
+                Chart item=Hourly label="Мінімум, середнє й максимум" period=h refresh=10000 service="rrd4j" legend=true
+            }
+        }
+        Text label="Навантажувач і геозона" icon="movecontrol" {
+            Frame label="Зона приймання" {
+                Text item=TrackerOnline label="GPS-трекер [MAP(link.map):%s]"
+                Text item=MachineReady label="Готовність [MAP(state.map):%s]"
+                Text item=Distance icon="movecontrol"
+                Text item=LastZoneEvent
+                Text item=Forklift
+                Webview url="/static/machine.html?map=1" height=9
+                Text label="Карта OpenStreetMap" icon="network" {
+                    Mapview item=Forklift height=10 icon="movecontrol" visibility=[TrackerOnline==ON]
+                    Text item=Forklift
+                }
+                Switch item=Route mappings=[OUT="Ззовні", IN="У зоні", AUTO="Авто"]
+            }
+        }
+        Text label="Тестові сценарії" icon="settings" {
+            Frame label="Події датчиків" {
+                Switch item=Scenario mappings=[SPIKE="Стрибок", INVALID="Помилка", GAP="Пауза"]
+                Switch item=Scenario mappings=[NORMAL="Норма", RAMP="Зростання"]
+                Text item=RunMode
+                Text item=MachineOnline label="Симулятор [MAP(link.map):%s]"
+                Text item=AnalysisOnline label="Аналітика [MAP(link.map):%s]"
+                Text item=Rejected icon="chart"
+            }
+        }
+    }
+}

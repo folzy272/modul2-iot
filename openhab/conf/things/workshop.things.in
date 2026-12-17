@@ -1,0 +1,34 @@
+// The startup service renders the broker configuration in a private volume.
+Bridge mqtt:broker:shop "Дільниця 04" [ host="__HOST__", secure=false, port=1883, username="machine", password="__PASSWORD__", clientID="oh-workshop04" ] {
+    Thing topic unit "Верстат і навантажувач" {
+        Channels:
+        Type number : v [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.v" ]
+        Type number : t [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.t" ]
+        Type number : vmin [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.vmin" ]
+        Type number : vavg [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.vavg" ]
+        Type number : vmax [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.vmax" ]
+        Type number : tmin [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.tmin" ]
+        Type number : tavg [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.tavg" ]
+        Type number : tmax [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.tmax" ]
+        Type number : count [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.count" ]
+        Type number : limit [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.limit" ]
+        Type number : slope [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.slope" ]
+        Type number : z [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.z" ]
+        Type number : ts [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.ts" ]
+        Type string : eta [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.eta" ]
+        Type switch : warm [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.warm", on="ON", off="OFF" ]
+        Type switch : alarm [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.alarm", on="ON", off="OFF" ]
+        Type switch : spike [ stateTopic="v4/metrics", transformationPattern="JSONPATH:$.spike", on="ON", off="OFF" ]
+        Type number : bad [ stateTopic="v4/rejected" ]
+        Type string : quality [ stateTopic="v4/quality" ]
+        Type string : mode [ stateTopic="v4/mode" ]
+        Type switch : machine [ stateTopic="v4/machine/status", on="ON", off="OFF" ]
+        Type switch : analysis [ stateTopic="v4/analysis/status", on="ON", off="OFF" ]
+        Type switch : tracker [ stateTopic="v4/tracker/status", on="ON", off="OFF" ]
+        Type location : position [ stateTopic="v4/gps", transformationPattern="JSONPATH:$.position" ]
+        Type switch : lamp [ stateTopic="v4/lamp/state", commandTopic="v4/lamp/set", on="ON", off="OFF" ]
+        Type string : scenario [ commandTopic="v4/test/set" ]
+        Type string : route [ commandTopic="v4/route/set" ]
+        Type string : gpsmode [ stateTopic="v4/gps", transformationPattern="JSONPATH:$.mode" ]
+    }
+}

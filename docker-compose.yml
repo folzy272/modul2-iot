@@ -1,0 +1,80 @@
+name: takt04
+x-python: &python
+  build: ./simulator
+  restart: unless-stopped
+  volumes:
+    - auth:/auth:ro
+  depends_on:
+    mosquitto:
+      condition: service_started
+  logging:
+    driver: json-file
+    options:
+      max-size: 5m
+      max-file: "2"
+
+services:
+  prepare:
+    image: python:3.12-alpine
+    network_mode: none
+    volumes:
+      - ./tools/prepare.py:/prepare.py:ro
+      - ./openhab/conf:/source:ro
+      - conf:/conf
+      - auth:/auth
+    command: ["python", "/prepare.py"]
+    restart: "no"
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.21
+    restart: unless-stopped
+    user: "0:0"
+    entrypoint: ["/bin/sh", "/setup/start.sh"]
+    volumes:
+      - ./mosquitto:/setup:ro
+      - auth:/auth:ro
+    tmpfs:
+      - /tmp
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+
+  openhab:
+    image: openhab/openhab:5.1.4
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Kyiv
+    ports:
+      - "127.0.0.1:${OH_PORT:-8080}:8080"
+    volumes:
+      - conf:/openhab/conf
+      - userdata:/openhab/userdata
+      - addons:/openhab/addons
+    depends_on:
+      mosquitto:
+        condition: service_started
+
+  machine:
+    <<: *python
+    command: ["python", "-m", "simulator.machine"]
+
+  processor:
+    <<: *python
+    command: ["python", "-m", "simulator.processor"]
+    environment:
+      VIB_LIMIT: "${VIB_LIMIT:-7.1}"
+    volumes:
+      - auth:/auth:ro
+      - stats:/data
+
+  tracker:
+    <<: *python
+    restart: "no"
+    command: ["python", "-m", "simulator.tracker"]
+
+volumes:
+  auth:
+  conf:
+  userdata:
+  addons:
+  stats:
